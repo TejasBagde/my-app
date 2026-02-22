@@ -1,0 +1,7 @@
+
+<router-outlet />
+@if (loaderService.loader()) {
+  <div class="loader-overlay">
+    <p-progress-spinner ariaLabel="loading" />
+  </div>
+}

@@ -1,0 +1,82 @@
+{
+  "users": [
+    {
+      "id": "c5eb",
+      "FirstName": "Tejas",
+      "MiddleName": "Rajesh",
+      "LastName": "Bagde",
+      "FullName": "Tejas Rajesh Bagde",
+      "MaritalStatus": "Single",
+      "Birth": "Mumbai",
+      "Religion": "Buddhist",
+      "Nationality": "Indian",
+      "Gender": "Male",
+      "Country": {
+        "name": "India",
+        "code": "IN"
+      },
+      "Pincode": "400075",
+      "State": "Maharashtra",
+      "City": "Mumbai",
+      "Address": "Ghatkopar",
+      "Date": "1997-01-19T18:30:00.000Z",
+      "Skills": [
+        "Singer",
+        "Actor",
+        "javascript",
+        "angular"
+      ]
+    },
+    {
+      "id": "622a",
+      "FirstName": "Hailee",
+      "MiddleName": "Josh",
+      "LastName": "Allen",
+      "FullName": "Hailee Josh Allen",
+      "Birth": "Mumbai",
+      "Religion": "Buddhist",
+      "Nationality": "Indian",
+      "Gender": "Female",
+      "MaritalStatus": "Single",
+      "Country": {
+        "name": "India",
+        "code": "IN"
+      },
+      "Pincode": "400075",
+      "State": "Maharashtra",
+      "City": "Mumbai",
+      "Address": "Ghatkopar",
+      "Date": "1997-01-19T18:30:00.000Z",
+      "Skills": [
+        "Singer",
+        "Actor",
+        "javascript",
+        "angular"
+      ]
+    },
+    {
+      "id": "d488",
+      "FirstName": "Selena",
+      "MiddleName": "Joshan",
+      "LastName": "Gomez",
+      "FullName": "Selena Joshan Gomez",
+      "MaritalStatus": "Single",
+      "Birth": "Newyork",
+      "Religion": "Christen",
+      "Nationality": "American",
+      "Gender": "Female",
+      "Country": {
+        "name": "United States",
+        "code": "US"
+      },
+      "Pincode": "07008",
+      "State": "Newyork",
+      "City": "Newyork",
+      "Address": "Edgewater, New Jersey",
+      "Date": "1993-03-09T18:30:00.000Z",
+      "Skills": [
+        "Singer"
+      ]
+    }
+  ]
+}
