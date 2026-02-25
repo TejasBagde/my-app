@@ -1,6 +1,6 @@
-import { CommonModule, DatePipe } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, OnDestroy, PLATFORM_ID } from '@angular/core';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { CountryModelReq, formArrayModelReq } from '../../models/formArrayModel';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -15,10 +15,23 @@ import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { ChipModule } from 'primeng/chip';
 
+import { EditorModule } from 'primeng/editor';
+import { MessageModule } from 'primeng/message';
+
+
 import { FullCalendarModule } from '@fullcalendar/angular';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
 import { LoaderService } from '../../services/loader-service';
+
+export function richTextRequired(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (!value) {
+    return { required: true };
+  }
+  const div = document.createElement('div');
+  div.innerHTML = value;
+  const text = div.textContent?.trim() || '';
+  return text.length === 0 ? { required: true } : null;
+}
 
 @Component({
   selector: 'app-registration-form',
@@ -36,55 +49,26 @@ import { LoaderService } from '../../services/loader-service';
     DialogModule,
     FullCalendarModule,
     ChipModule,
+    EditorModule,
+    MessageModule
   ],
   templateUrl: './registration-form.html',
   styleUrl: './registration-form.scss',
   providers: [DatePipe],
 })
 export class RegistrationForm implements OnDestroy {
-  calendarOptions = {
-    plugins: [timeGridPlugin, interactionPlugin],
-    // initialView: 'timeGridDay',
-    initialView: 'timeGridWeek',
-    slotMinTime: '08:00:00',
-    slotMaxTime: '22:00:00',
-
-    slotDuration: '00:30:00', // ✅ 30-minute slots
-    slotLabelInterval: '00:30', // labels every 30 min
-    snapDuration: '00:30:00',
-
-    allDaySlot: false,
-
-    events: [
-      {
-        title: 'Room 5 is booked',
-        start: '2026-02-19T10:00:00',
-        end: '2026-02-19T11:00:00',
-        extendedProps: {
-          bookedBy: 'Tejas Bagde',
-          room: 'Meeting Room A',
-        },
-      },
-    ],
-
-    eventMouseEnter: (info: any) => {
-      info.el.title = `Booked By: ${info.event.extendedProps.bookedBy} Room: ${info.event.extendedProps.room}`;
-    },
-  };
 
   countries: any[] = [];
   usersList: any[] = [];
   selectedCountry: string | undefined;
 
   registrationForm!: FormGroup;
-  updateForm!: FormGroup;
 
   Date = new Date();
   date: Date | undefined;
   isBrowser = false;
 
   visible: boolean = false;
-  updateUserVisible: boolean = false;
 
   updatingUserId: any;
 
@@ -95,6 +79,7 @@ export class RegistrationForm implements OnDestroy {
     private datepipe: DatePipe,
     private apiService: ApiService,
     private loaderService: LoaderService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.isBrowser = typeof window !== 'undefined';
 
@@ -115,6 +100,7 @@ export class RegistrationForm implements OnDestroy {
       City: ['', [Validators.required]],
       Address: ['', [Validators.required]],
       Date: ['', [Validators.required]],
+      Description: ['', [richTextRequired]],
 
       Skills: this.formBuilder.array([this.createSkills()]),
     });
@@ -125,35 +111,19 @@ export class RegistrationForm implements OnDestroy {
         .join(' ');
       this.registrationForm.patchValue({ FullName: fullName }, { emitEvent: false });
     });
-
-    this.updateForm = this.formBuilder.group({
-      id: [''],
-      FirstName: ['', [Validators.required]],
-      MiddleName: ['', [Validators.required]],
-      LastName: ['', [Validators.required]],
-      FullName: ['', [Validators.required]],
-      MaritalStatus: ['', [Validators.required]],
-      Birth: ['', [Validators.required]],
-      Religion: ['', [Validators.required]],
-      Nationality: ['', [Validators.required]],
-      Gender: ['', [Validators.required]],
-      Country: ['', [Validators.required]],
-      Pincode: ['', [Validators.required]],
-      State: ['', [Validators.required]],
-      City: ['', [Validators.required]],
-      Address: ['', [Validators.required]],
-      Date: ['', [Validators.required]],
-
-      Skills: this.formBuilder.array([this.createSkills()]),
-    });
-
-    this.updateForm.valueChanges.subscribe((value) => {
-      const fullName = [value.FirstName, value.MiddleName, value.LastName]
-        .filter(Boolean)
-        .join(' ');
-      this.updateForm.patchValue({ FullName: fullName }, { emitEvent: false });
-    });
   }
+
+
+getPlainText(html: string | null | undefined): string {
+  if (!html) return '';
+  if (!isPlatformBrowser(this.platformId)) {
+    return html.replace(/<[^>]*>/g, '');
+  }
+
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return div.textContent?.trim() || '';
+}
 
   trackByIndex(index: number) {
     return index;
@@ -219,7 +189,10 @@ export class RegistrationForm implements OnDestroy {
               City: userDetails.City,
               Address: userDetails.Address,
               Date: userDetails.Date ? new Date(userDetails.Date) : null,
+              Description: userDetails.Description,
             });
+
+            this.usersList.reverse();
 
             this.Skills.clear();
 
@@ -239,87 +212,10 @@ export class RegistrationForm implements OnDestroy {
       });
   }
 
-  deleteUser(userId: formArrayModelReq['id']) {
-    this.loaderService.showLoader();
-    this.apiService
-      .deleteUser(userId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          this.loaderService.hideLoader();
-          if (res) {
-            this.getUser();
-            console.log('User is removed');
-          } else {
-            console.log('Data not found');
-          }
-        },
-        error: (err) => {
-          this.loaderService.hideLoader();
-          console.log('An unexpected error occurred', err);
-        },
-      });
-  }
-
-  updateModal(userdetails: formArrayModelReq) {
-    this.updateUserVisible = true;
-    this.updateForm.reset();
-    this.updateForm.patchValue({
-      id: userdetails.id,
-      FirstName: userdetails.FirstName,
-      MiddleName: userdetails.MiddleName,
-      LastName: userdetails.LastName,
-      Birth: userdetails.Birth,
-      Religion: userdetails.Religion,
-      Nationality: userdetails.Nationality,
-      Gender: userdetails.Gender,
-      MaritalStatus: userdetails.MaritalStatus,
-      Country: userdetails.Country,
-      Pincode: userdetails.Pincode,
-      State: userdetails.State,
-      City: userdetails.City,
-      Address: userdetails.Address,
-      Date: userdetails.Date ? new Date(userdetails.Date) : null,
-    });
-
-    // Skills
-    const skillsArray = this.updateForm.get('Skills') as FormArray;
-    skillsArray.clear();
-
-    userdetails?.Skills.forEach((skill) =>
-      skillsArray.push(this.formBuilder.control(skill, Validators.required)),
-    );
-  }
-
-  updateUser() {
-    if (this.updateForm.invalid) return;
-
-    const updatedUser = {
-      id: this.updateForm.value['id'],
-      ...this.updateForm.value,
-    };
-    this.loaderService.showLoader();
-    this.apiService
-      .updateUser(updatedUser.id, updatedUser)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res: any) => {
-          this.loaderService.hideLoader();
-          if (res) {
-            console.log('User updated successfully');
-            this.updateUserVisible = false;
-            this.updateForm.reset();
-            this.getUser();
-          } else {
-            console.log('Data not found');
-          }
-        },
-        error: (err) => {
-          this.loaderService.hideLoader();
-          console.log('An unexpected error occurred', err);
-        },
-      });
-  }
+  // toEditorHtml(text: string | null | undefined): string {
+  //   if (!text) return '<p></p>';
+  //   return `<p>${text}</p>`;
+  // }
 
   getCountry(event: any) {
     const countryName = event.value;
@@ -355,6 +251,7 @@ export class RegistrationForm implements OnDestroy {
       State: this.registrationForm.value['State'],
       City: this.registrationForm.value['City'],
       Address: this.registrationForm.value['Address'],
+      Description: this.getPlainText(this.registrationForm.value['Description']),
       Date:
         this.datepipe
           .transform(this.registrationForm.value['Date'], 'yyyy-MMM-dd')
@@ -374,25 +271,22 @@ export class RegistrationForm implements OnDestroy {
     // EXPLORE MORE PRIMENG AND FORMARRAY
 
     this.loaderService.showLoader();
-    this.apiService
-      .addUser(userReq)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          this.loaderService.hideLoader();
-          if (res) {
-            this.registrationForm.reset();
-            this.getUser();
-            console.log(res);
-          } else {
-            console.log('Data not found');
-          }
-        },
-        error: (err) => {
-          this.loaderService.hideLoader();
-          console.log('An unexpected error occurred', err);
-        },
-      });
+    this.apiService.addUser(userReq).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.loaderService.hideLoader();
+        if (res) {
+          this.registrationForm.reset();
+          this.getUser();
+          console.log(res);
+        } else {
+          console.log('Data not found');
+        }
+      },
+      error: (err) => {
+        this.loaderService.hideLoader();
+        console.log('An unexpected error occurred', err);
+      },
+    });
 
     console.log('myFormData', userReq);
   }

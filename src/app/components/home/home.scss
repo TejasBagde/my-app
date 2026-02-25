@@ -28,46 +28,62 @@ p {
 }
 
 .glass {
-//   width: auto;
-  padding: 32px;
-  border-radius: 16px;
+    //   width: auto;
+    padding: 32px;
+    border-radius: 16px;
 
-  /* Glass effect */
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+    /* Glass effect */
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    // cursor: pointer;
 }
 
 .glass:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
 }
 
 .count {
-  opacity: 0.6;
+    opacity: 0.6;
 }
 
-.box{
+.box {
     display: flex;
     align-items: center;
     align-items: center;
     width: 500px;
     margin: auto;
 }
-.p-card{
+
+.p-card {
     margin: auto;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg,
+            #f45c4f 0%,
+            #f77a6a 30%,
+            #f9a59a 60%,
+            #fde2dd 100%);
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    /* Optional (for Firefox future support) */
+    background-clip: text;
+    color: transparent;
 }

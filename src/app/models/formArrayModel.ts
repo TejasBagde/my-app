@@ -15,6 +15,7 @@ export interface formArrayModelReq {
   City: string;
   Address: string;
   Date: string | null;
+  Description: string;
   Skills: string[];
 }
 

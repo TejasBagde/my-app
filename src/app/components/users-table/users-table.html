@@ -1,1 +1,241 @@
-<p>users-table works!</p>
+<div id="main">
+    <!-- <p-card header="My Performance" class="p-5"> -->
+    <!-- <div class="grid p-4"> -->
+        <!-- <div class="bg glass"> -->
+            <div class="grid">
+                <div class="col-12">
+                    <div style="margin: 50px 0px">
+                        <p-card header="Registration Details Table">
+                            @if (isBrowser) {
+                            <p-table [value]="usersList" dataKey="id" rowReorderMode="single"
+                                (onRowReorder)="onRowReorder($event)">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th style="width: 3rem"></th> <!-- drag handle -->
+                                        <th>FullName</th>
+                                        <th>Gender</th>
+                                        <th>MaritalStatus</th>
+                                        <th>Country</th>
+                                        <th>Pincode</th>
+                                        <th>State</th>
+                                        <th>City</th>
+                                        <th>Address</th>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Skills</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-user let-index="rowIndex">
+                                    <tr [pReorderableRow]="index">
+                                        <!-- DRAG HANDLE -->
+                                        <td>
+                                            <div class="dragdrop" pRowReorderHandle style="cursor: move">
+                                                <i class="pi pi-bars"></i>
+                                            </div>
+                                        </td>
+                                        <td>{{ user.FullName }}</td>
+                                        <td>{{ user.Gender }}</td>
+                                        <td>{{ user.MaritalStatus }}</td>
+                                        <td>{{ user.Country.name }}</td>
+                                        <td>{{ user.Pincode }}</td>
+                                        <td>{{ user.State }}</td>
+                                        <td>{{ user.City }}</td>
+                                        <td>{{ user.Address }}</td>
+                                        <td>{{ user.Date | date: 'dd/MM/yyyy' }}</td>
+                                        <td>{{ getPlainText(user.Description) }}</td>
+                                        <td>
+                                            @for (skill of user.Skills; track skill) {
+                                            <p-chip [label]="skill" />
+                                            }
+                                        </td>
+
+                                        <td style="display: flex; gap: 10px">
+                                            <p-button label="Edit" [raised]="true" severity="help"
+                                                (onClick)="updateModal(user)" />
+                                            <p-button label="Delete" [raised]="true" severity="danger"
+                                                (onClick)="deleteUser(user.id)" />
+                                            <!-- <p-button (click)="showDialog(user)" label="Show" /> -->
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                            }@else {
+                            <!-- SSR fallback -->
+                            <p-skeleton height="3rem" class="mb-2"></p-skeleton>
+                            <p-skeleton height="3rem" class="mb-2"></p-skeleton>
+                            }
+                        </p-card>
+                    </div>
+                </div>
+            </div>
+        <!-- </div> -->
+    <!-- </div> -->
+    <!-- </p-card> -->
+</div>
+
+<!-- ------------------------------------------- UPDATE USER ---------------------------------------  -->
+<div class="card">
+    <p-dialog header="Update User" [(visible)]="updateUserVisible" [modal]="true" (onShow)="onUpdateDialogShow()"
+        [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" [style]="{ width: '50vw' }" [draggable]="false"
+        [resizable]="false">
+        <form [formGroup]="updateForm" (ngSubmit)="updateUser()">
+            <div class="grid" style="margin: 10px 0px;">
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="FirstName" class="w-full" />
+                        <label>First Name</label>
+                    </p-floatlabel>
+                </div>
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="MiddleName"
+                            class="w-full" />
+                        <label>Middle Name</label>
+                    </p-floatlabel>
+                </div>
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="LastName" class="w-full" />
+                        <label>Last Name</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="Birth" class="w-full" />
+                        <label>Place of birth</label>
+                    </p-floatlabel>
+                </div>
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="Religion" class="w-full" />
+                        <label>Religion</label>
+                    </p-floatlabel>
+                </div>
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="Nationality"
+                            class="w-full" />
+                        <label>Nationality</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12 md:col-3 align-self-center">
+                    <div class="flex items-center">
+                        <p-radiobutton name="Gender" value="Male" inputId="Male" formControlName="Gender" />
+                        <label for="Male" class="ml-2">Male</label>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-3 align-self-center">
+                    <div class="flex items-center">
+                        <p-radiobutton name="Gender" value="Female" inputId="Female" formControlName="Gender" />
+                        <label for="Female" class="ml-2">Female</label>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="FullName" class="w-full" />
+                        <label>Full Name</label>
+                    </p-floatlabel>
+                </div>
+            </div>
+
+            <div class="grid mt-3 mb-3" style="margin: 10px 0px;">
+                <div class="col-12 md:col-4">
+                    <div class="flex items-center">
+                        <p-radiobutton name="MaritalStatus" value="Single" inputId="Single"
+                            formControlName="MaritalStatus" />
+                        <label for="Single" class="ml-2">Single</label>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <div class="flex items-center">
+                        <p-radiobutton name="MaritalStatus" value="Married" inputId="Married"
+                            formControlName="MaritalStatus" />
+                        <label for="Married" class="ml-2">Married</label>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <div class="flex items-center">
+                        <p-radiobutton name="MaritalStatus" value="Divorced" inputId="Divorced"
+                            formControlName="MaritalStatus" />
+                        <label for="Divorced" class="ml-2">Divorced</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid" style="margin: 10px 0px;">
+                <div class="col-12 md:col-4">
+                    <div class="card flex justify-center">
+                        <p-select [options]="countries" placeholder="Select a Countries" [editable]="true"
+                            optionLabel="name" class="w-full md:w-56" formControlName="Country"
+                            (onChange)="getCountry($event)" />
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="Pincode" class="w-full" />
+                        <label>Pincode</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="State" class="w-full" />
+                        <label>State</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12 md:col-4">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="City" class="w-full" />
+                        <label>City</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12 md:col-8">
+                    <p-floatlabel variant="on">
+                        <input pInputText pSize="large" autocomplete="off" formControlName="Address" class="w-full" />
+                        <label>Address</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12 md:col-3" *ngIf="isBrowser">
+                    <p-floatlabel variant="on">
+                        <p-datepicker autocomplete="off" formControlName="Date" class="w-full" pSize="large" />
+                        <label>Date</label>
+                    </p-floatlabel>
+                </div>
+
+                <div class="col-12">
+                    <p-editor formControlName="Description" [style]="{ height: '320px' }"></p-editor>
+                    @if (updateForm.get('Description')?.invalid && updateForm.get('Description')?.touched) {
+                    <p-message severity="error" size="small" variant="simple">
+                        Content is required.
+                    </p-message>
+                    }
+                </div>
+
+                <!-- <div class="col-12">
+                    <p-editor formControlName="Description" [style]="{ height: '320px' }" />
+                    @if(updateForm.get('Description')?.invalid && updateForm.get('Description')?.touched){
+                    <p-message severity="error" size="small" variant="simple">Content is required.</p-message>
+                    }
+                </div> -->
+            </div>
+
+            <div class="col-12">
+                <div class="card flex justify-center gap-3" style="justify-content: center">
+                    <p-button severity="danger" type="button" label="Cancel" (click)="closeUpdateModal()" />
+                    <p-button type="submit" label="Submit" [disabled]="updateForm.invalid" />
+                </div>
+            </div>
+        </form>
+    </p-dialog>
+</div>
